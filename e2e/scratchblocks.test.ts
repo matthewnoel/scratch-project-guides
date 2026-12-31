@@ -26,6 +26,15 @@ test.describe('ScratchBlock rendering', () => {
 		expect(labels).toContain('Scratch blocks: when green flag clicked; say [Hello World!]');
 	});
 
+	test('marks an unrecognized block with the error color', async ({ page }) => {
+		await page.goto('/submit-project');
+		await page
+			.getByLabel('Markdown editor')
+			.fill('```scratchblocks\nnot a real Scratch block\n```');
+		const errorBlock = page.getByLabel('Markdown preview').locator('.sb3-obsolete');
+		await expect(errorBlock).toHaveCSS('fill', 'rgb(237, 66, 66)', { timeout: 10000 });
+	});
+
 	test('renders blocks with scratchblocks library markup', async ({ page }) => {
 		await page.goto('/projects/hello-world');
 		const block = page.locator('[role="img"][aria-label^="Scratch blocks:"]').first();

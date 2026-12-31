@@ -19,6 +19,13 @@ test.describe('Projects data integrity', () => {
 			expect(res?.status()).toBe(200);
 			// Every project page renders exactly one h1 (its title)
 			await expect(page.locator('article h1, main h1').first()).toBeVisible();
+
+			// Wait for the async renderer before checking for unrecognized blocks.
+			const blocks = page.locator('[role="img"][aria-label^="Scratch blocks:"]');
+			await expect(blocks.locator('svg')).toHaveCount(await blocks.count(), { timeout: 10000 });
+			await expect(blocks.locator('.sb3-obsolete'), `Invalid Scratch block in ${href}`).toHaveCount(
+				0
+			);
 		}
 	});
 
